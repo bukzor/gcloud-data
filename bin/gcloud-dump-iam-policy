@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")"; pwd)"
+export PATH="$HERE:$PATH"
+PS4=$'+ \033[31;1m$\033[m '
+
+set -x
+
+if [ -d organizations ]; then
+  rm -r organizations
+fi
+gcloud-dump-org-iam
+
+if [ -d folders ]; then
+  rm -r folders
+fi
+gcloud-dump-folders-iam
+
+if [ -d projects ]; then
+  rm -r projects
+fi
+gcloud-dump-projects-iam
+
+if [ -d roles ]; then
+  rm -r roles
+fi
+gcloud-dump-roles

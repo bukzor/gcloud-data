@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euxo pipefail
+
+find . -type f -name '*.json' -print0|
+  xargs -0 jq '
+    . as $role
+    | $role.includedPermissions as $perms
+    # exclude roles without any permissions
+    | select($perms != null)
+    # exclude roles with service account impersonation
+    | select(
+      $perms
+      | map(. == "iam.serviceAccounts.actAs")
+      | any
+      | not
+    )
+  ' -r |
+  sort |
+  uniq -c |
+  sort -n |
+  # exclude permissions rarely listed
+  grep -Ev '^ *([1-9]|[1][0-9]) ' |
+  sort -k2 |
+  grep -Ev '\.(get|list|getIamPolicy)$' |
+  grep -Ev '(serviceusage.services\.use|\.(create|getData|updateData|publish|delete|update|downloadArtifacts)$'

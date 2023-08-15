@@ -1,0 +1,59 @@
+#!/bin/bash
+set -euo pipefail
+export PS4=$'+ \033[35;1m$\033[m '
+
+symlink() {
+  # macos and linux disagree about whether the no-directory option is -h or -T
+  src="$1"
+  dst="$2"
+  rm -f "$dst"
+  ln -s "$src" "$dst"
+}
+
+if [ $# -ne 1 ]; then
+  cat >&2 <<EOF
+usage: $0 {FOLDER|ORG}"
+EX:
+    $0 folders/EXAMPLE_FOLDER_ID_4
+    $0 organizations/\$GOOGLE_CLOUD_ORGANIZATION
+EOF
+  exit 1
+fi
+
+folder="$1"
+folder_type="$(sed 's@/[^/]*$@@' <<< "$folder")"
+folder_name="$(sed 's@^[^/]*/@@' <<< "$folder")"
+
+case "$folder_type" in
+  organizations) subcommand=(organizations);;
+  folders) subcommand=(resource-manager folders);;
+  *) echo >&2 wat: "$folder"; exit 1;;
+esac
+
+folder="$(gcloud "${subcommand[@]}" describe "$folder_name" --format=json)"
+id=$(jq -r .name <<< "$folder")
+name=$(jq -r .displayName <<< "$folder")
+
+mkdir -p "$id"  # e.g. folders/EXAMPLE_ID_123
+cat > "$id/describe.json" <<< "$folder"
+symlink "../$id" "$(dirname "$id")"/"$(basename "$name")"
+
+parent=$(jq -r .parent <<< "$folder")
+if [ "$parent" = null ]; then
+  # top-level object
+  exit 0
+elif ! [ -e "$parent" ]; then
+  # recurse, if needed
+  "$0" "$parent"
+fi
+
+parent_type="$(dirname "$parent")"
+if [ "$parent_type" =  "$folder_type" ]; then
+  # no need to repeat the type when the parent type is the same
+  symlink "../$(basename "$id")" "$parent/$name"
+else
+  mkdir -p "$parent/$folder_type"
+  symlink "../../../$id" "$parent/$folder_type/$name"
+fi
+
+cat <<< "$folder"  # success

@@ -1,0 +1,49 @@
+#!/bin/bash
+set -euo pipefail
+
+symlink() {
+  # macos and linux disagree about whether the no-directory option is -h or -T
+  src="$1"
+  dst="$2"
+  rm -f "$dst"
+  ln -s "$src" "$dst"
+}
+
+if [ $# -ne 1 ]; then
+  cat >&2 <<EOF
+usage: $0 project"
+EX:
+    $0 projects/EXAMPLE_FOLDER_ID_3
+EOF
+  exit 1
+fi
+
+project="$1"
+project_type="$(sed 's@/[^/]*$@@' <<< "$project")"
+project_name="$(sed 's@^[^/]*/@@' <<< "$project")"
+
+case "$project_type" in
+  projects) subcommand=(projects);;
+  *) echo >&2 wat: "$project"; exit 1;;
+esac
+
+project="$(gcloud "${subcommand[@]}" describe "$project_name" --format=json)"
+id="projects/$(jq -r .projectNumber <<< "$project")"
+name=$(jq -r .projectId <<< "$project")
+
+mkdir -p "$id"  # e.g. projects/EXAMPLE_ID_123
+cat > "$id/describe.json" <<< "$project"
+symlink "../$id" "$(dirname "$id")"/"$(basename "$name")"
+
+# e.g. folders/EXAMPLE_FOLDER_ID_9 or organizations/1234
+parent=$(jq -r '.parent | "\(.type)s/\(.id)"' <<< "$project")
+
+if ! [ -e "$parent" ]; then
+  # recurse, if needed
+  "$HERE/"gcloud-dump-folder "$parent"
+fi
+
+mkdir -p "$parent/projects"
+symlink "../../$id" "$parent/projects/$name"
+
+cat <<< "$project"  # success
