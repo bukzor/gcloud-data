@@ -1,13 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-
-symlink() {
-  # macos and linux disagree about whether the no-directory option is -h or -T
-  src="$1"
-  dst="$2"
-  rm -f "$dst"
-  ln -s "$src" "$dst"
-}
+export PS4=$'+ \033[31;91m$\033[m '
 
 if [ $# -ne 1 ]; then
   cat >&2 <<EOF
@@ -28,22 +21,20 @@ case "$project_type" in
 esac
 
 project="$(gcloud "${subcommand[@]}" describe "$project_name" --format=json)"
-id="projects/$(jq -r .projectNumber <<< "$project")"
+id="projects/$(jq -r .projectNumber <<< "$project")"  # e.g. projects/EXAMPLE_ID_123
 name=$(jq -r .projectId <<< "$project")
 
-mkdir -p "$id"  # e.g. projects/EXAMPLE_ID_123
-cat > "$id/describe.json" <<< "$project"
-symlink "../$id" "$(dirname "$id")"/"$(basename "$name")"
+mkdir -p "$id"
+symlink "$id" "$(dirname "$id")"/"$(basename "$name")"
 
 # e.g. folders/EXAMPLE_FOLDER_ID_9 or organizations/1234
 parent=$(jq -r '.parent | "\(.type)s/\(.id)"' <<< "$project")
 
 if ! [ -e "$parent" ]; then
   # recurse, if needed
-  "$HERE/"gcloud-dump-folder "$parent"
+  gcloud-dump-folder "$parent"
 fi
 
-mkdir -p "$parent/projects"
-symlink "../../$id" "$parent/projects/$name"
+symlink "$id" "$parent/projects/$name"
 
-cat <<< "$project"  # success
+tee "$id/project.json" <<< "$project"  # success

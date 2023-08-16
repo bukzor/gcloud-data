@@ -1,7 +1,5 @@
 #!/bin/bash
 set -euo pipefail
-HERE="$(cd "$(dirname "$0")"; pwd)"
-export PATH="$HERE:$PATH"
 export PS4=$'+ \033[36;1m$\033[m '
 
 gcloud projects list --format='get(projectId)' |

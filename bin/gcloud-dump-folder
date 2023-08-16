@@ -2,14 +2,6 @@
 set -euo pipefail
 export PS4=$'+ \033[35;1m$\033[m '
 
-symlink() {
-  # macos and linux disagree about whether the no-directory option is -h or -T
-  src="$1"
-  dst="$2"
-  rm -f "$dst"
-  ln -s "$src" "$dst"
-}
-
 if [ $# -ne 1 ]; then
   cat >&2 <<EOF
 usage: $0 {FOLDER|ORG}"
@@ -20,25 +12,30 @@ EOF
   exit 1
 fi
 
-folder="$1"
-folder_type="$(sed 's@/[^/]*$@@' <<< "$folder")"
-folder_name="$(sed 's@^[^/]*/@@' <<< "$folder")"
+resource="$1"
+resource_type="$(sed 's@/[^/]*$@@' <<< "$resource")"
+resource_name="$(sed 's@^[^/]*/@@' <<< "$resource")"
 
-case "$folder_type" in
-  organizations) subcommand=(organizations);;
-  folders) subcommand=(resource-manager folders);;
-  *) echo >&2 wat: "$folder"; exit 1;;
+case "$resource_type" in
+  organizations)
+    resource_singular=organization
+    subcommand=(organizations)
+  ;;
+  folders)
+    resource_singular=folder
+    subcommand=(resource-manager folders)
+  ;;
+  *) echo >&2 wat: "$resource"; exit 1;;
 esac
 
-folder="$(gcloud "${subcommand[@]}" describe "$folder_name" --format=json)"
-id=$(jq -r .name <<< "$folder")
-name=$(jq -r .displayName <<< "$folder")
+resource="$(gcloud "${subcommand[@]}" describe "$resource_name" --format=json)"
+id=$(jq -r .name <<< "$resource")  # e.g. folders/EXAMPLE_ID_123
+name=$(jq -r .displayName <<< "$resource")
 
-mkdir -p "$id"  # e.g. folders/EXAMPLE_ID_123
-cat > "$id/describe.json" <<< "$folder"
-symlink "../$id" "$(dirname "$id")"/"$(basename "$name")"
+mkdir -p "$id"
+symlink "$id" "$(dirname "$id")"/"$(basename "$name")"
 
-parent=$(jq -r .parent <<< "$folder")
+parent=$(jq -r .parent <<< "$resource")
 if [ "$parent" = null ]; then
   # top-level object
   exit 0
@@ -48,12 +45,11 @@ elif ! [ -e "$parent" ]; then
 fi
 
 parent_type="$(dirname "$parent")"
-if [ "$parent_type" =  "$folder_type" ]; then
+if [ "$parent_type" =  "$resource_type" ]; then
   # no need to repeat the type when the parent type is the same
-  symlink "../$(basename "$id")" "$parent/$name"
+  symlink "$id" "$parent/$name"
 else
-  mkdir -p "$parent/$folder_type"
-  symlink "../../../$id" "$parent/$folder_type/$name"
+  symlink "$id" "$parent/$resource_type/$name"
 fi
 
-cat <<< "$folder"  # success
+tee "$id/$resource_singular.json" <<< "$resource"  # success

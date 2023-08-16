@@ -1,0 +1,4 @@
+#!/bin/sh
+# run the wrapped command noisily
+set -x
+"$@"

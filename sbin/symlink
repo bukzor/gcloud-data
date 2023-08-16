@@ -1,0 +1,17 @@
+#!/bin/bash
+# macos and linux disagree about whether the no-traverse-directory-symlink
+#   option is -h or -T
+# we also take care of missing directories and generating accurate relpaths
+src="$1"
+dst="$2"
+
+relpath() {
+  from="$1"
+  to="$2"
+  relpath="$(sed -r 's@[^/]+@..@g' <<< "$(dirname "$from")")"
+  echo "$relpath/$to"
+}
+
+mkdir -p "$(dirname "$dst")"
+rm -f "$dst"
+ln -sv "$(relpath "$dst" "$src")" "$dst"

@@ -1,6 +1,5 @@
 #!/bin/bash
 set -euo pipefail
-HERE="$(cd "$(dirname "$0")"; pwd)"
 export PS4=$'+ \033[34;1m$\033[m '
 
 if grep -q -- -h <<< "$*"; then
@@ -19,8 +18,7 @@ elif [ $# -eq  0 ]; then
   gcloud organizations list --format=json |
     jq '.[].name' -r |
       xargs -P20 -rn1 \
-        sh -exc '"$@"' - \
-          "$0" \
+        show gcloud-dump-folders \
   ;
   exit 0
 fi
@@ -34,13 +32,12 @@ case "$parent_type" in
   *) echo >&2 wat: "$parent"; exit 1;;
 esac
 
-"$HERE"/gcloud-dump-folder "$parent"
+gcloud-dump-folder "$parent"
 
 gcloud resource-manager folders list "--$type=$parent_name" --format=json |
-  "$HERE/"json-to-jq |
+  json-to-jq |
   jq .name -r |
   # recurse on sub-folders
   xargs -P20 -rn1 \
-    sh -exc '"$@"' - \
-      "$0" \
+    show gcloud-dump-folders \
 ;

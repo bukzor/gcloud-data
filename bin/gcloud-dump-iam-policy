@@ -1,8 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-HERE="$(cd "$(dirname "$0")"; pwd)"
-export PATH="$HERE:$PATH"
-PS4=$'+ \033[31;1m$\033[m '
+export PS4=$'+ \033[31;1m$\033[m '
 
 set -x
 
