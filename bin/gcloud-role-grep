@@ -3,7 +3,10 @@ set -euxo pipefail
 
 find . -type f -name '*.json' -print0|
   xargs -0 jq '
-      [ "container.backendConfigs.list"
+    .
+
+    # params
+    | [ "container.backendConfigs.list"
       , "compute.regionUrlMaps.get"
       , "compute.networks.get"
       ] as $must_all
