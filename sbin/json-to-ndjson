@@ -1,0 +1,2 @@
+#!/bin/sh
+json-to-jq | jq --unbuffered -c '.'

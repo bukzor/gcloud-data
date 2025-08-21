@@ -1,0 +1,35 @@
+https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/eng-pipes-iap-testing-ian@dicd-team-devinfra-staging-cd.iam.gserviceaccount.com:generateIdToken
+
+
+---
+displayName: IAP-k8s1-79e9341f-gocd-gocd-server-8153-6ea838e4
+name: projects/EXAMPLE_FOLDER_ID_5/brands/EXAMPLE_FOLDER_ID_5/identityAwareProxyClients/EXAMPLE_FOLDER_ID_5-61dsgs0hcmnfrqkut21mcu76q2dpaeo6.apps.googleusercontent.com
+secret: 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
+---
+displayName: GoCD
+name: projects/EXAMPLE_FOLDER_ID_5/brands/EXAMPLE_FOLDER_ID_5/identityAwareProxyClients/EXAMPLE_FOLDER_ID_5-9bsjtgqg4jm01mt058rncpopujgk3627.apps.googleusercontent.com
+secret: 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
+
+
+us-west1-a/networkEndpointGroups/k8s1-79e9341f-gocd-gocd-server-8153-6ea838e4,us-west1-b/networkEndpointGroups/k8s1-79e9341f-gocd-gocd-server-8153-6ea838e4,us-west1-c/networkEndpointGroups/k8s1-79e9341f-gocd-gocd-server-8153-6ea838e4
+
+
+audience1: (from error breadcrumbs)
+https://sentry.example.com/issues/123456789/?project=12345&query=is%3Aunresolved+issue.priority%3A%5Bhigh%2C+medium%5D&referrer=issue-stream&statsPeriod=30d&stream_index=0#breadcrumbs
+
+    EXAMPLE_FOLDER_ID_5-86a8rktr1ak3gcfr9sus8agetb0tb0nf.apps.googleusercontent.com
+
+
+audience2: (from iap tunnel page)
+https://console.cloud.google.com/net-services/loadbalancing/list/loadBalancers?authuser=2&project=dicd-team-devinfra-cd
+
+    /projects/EXAMPLE_FOLDER_ID_5/global/backendServices/EXAMPLE_FOLDER_ID_64789
+
+
+
+gcloud compute backend-services describe --project=dicd-team-devinfra-cd k8s1-79e9341f-gocd-gocd-server-8153-6ea838e4
+
+iap:
+  enabled: true
+  oauth2ClientId: EXAMPLE_FOLDER_ID_5-9bsjtgqg4jm01mt058rncpopujgk3627.apps.googleusercontent.com
+  oauth2ClientSecretSha256: ab5cf584f1144b3f870b069bde772d4c869603dd0b98fa282b9ab6dc7970c708

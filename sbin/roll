@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+
+# ASCII "Unit Separator" "Record Separator" "Group Separator"
+if [[ $# -eq 1 ]]; then
+  LO="1"
+  HI="$1"
+  shift 1
+elif [[ $# -eq 2 ]]; then
+  LO="$1"
+  HI="$2"
+  shift 2
+else
+  cat >&2 <<EOF
+usage: roll [LO=1] HI [<<< SEED]
+
+example:
+
+  # chosen by fair dice roll
+  roll 6
+
+  # choose a hashed background color
+  "$(tmux display-message -p '#{session_name}')" | roll 30 38
+EOF
+fi
+
+
+if tty -s; then
+  exec <<<"$RANDOM"
+fi
+
+shuf \
+  -n1 \
+  --input-range="$LO-$HI" \
+  --random-source=<(sha256sum) \
+;

@@ -1,0 +1,11 @@
+#!/bin/sh
+cwd="$1"
+shift 1
+
+echo "$PS4" cd "$cwd"
+cd "$cwd"
+
+"$@"
+
+echo "$PS4" popd \# "$cwd"
+

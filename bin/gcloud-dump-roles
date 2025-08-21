@@ -2,13 +2,18 @@
 set -euo pipefail
 export PS4=$'+ \033[32;92m$\033[m '
 
+redo-ifchange projects.list
+redo-ifchange organizations.list
+
 ( # org custom roles:
   show gcloud organizations list --format='value(name)' |
+    tee organizations.list |
     xargs -r -P50 --replace \
       show gcloud iam roles list --format json --organization={} \
   ;
   # project custom roles
   show gcloud projects list --format='value(projectId)' |
+    tee projects.list |
     xargs -r -P50 --replace \
       show gcloud iam roles list --format json --project={} \
   ;

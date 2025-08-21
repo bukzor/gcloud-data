@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+export PS4=$'+ \033[34;1m$\033[m '
+
+if grep -q -- -h <<< "$*" || [ $# -eq  0 ]; then
+  cat >&2 <<EOF
+  usage: "$0" FOLDER|ORG
+
+EX:
+    $0 folders/EXAMPLE_FOLDER_ID_4
+    $0 organizations/\$GOOGLE_CLOUD_ORGANIZATION
+EOF
+  exit 0
+fi
+
+parent="$1"
+parent_type="$(sed 's@/[^/]*$@@' <<< "$parent")"
+parent_name="$(sed 's@^[^/]*/@@' <<< "$parent")"
+case "$parent_type" in
+  organizations) type="organization";;
+  folders) type="folder";;
+  *) echo >&2 wat: "$parent"; exit 1;;
+esac
+
+set -m
+gcloud resource-manager folders list "--$type=$parent_name" --format='value(name)' |
+  sed 's#^#folders/#' |
+  xargs -P20 -rn1 \
+    sh -c '
+      echo "$1"
+      # recurse on sub-folders
+      show gcloud-folders-list "$1"
+    ' - \
+  \
+;
+wait

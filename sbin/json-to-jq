@@ -1,4 +1,4 @@
-#!/usr/bin/sed -rf
+#!/usr/bin/sed -urf
 # currently this is "good enough" for use with `gcloud --format=json`
 
 # delete first two columns of characters

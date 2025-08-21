@@ -2,7 +2,9 @@
 set -euo pipefail
 export PS4=$'+ \033[32;1m$\033[m '
 
-gcloud organizations list --format='get(name)' |
+redo-ifchange organizations.list
+
+< organizations.list \
   xargs -P20 -rn1 sh -ec '
     org="$1"
     mkdir -p "$org"
